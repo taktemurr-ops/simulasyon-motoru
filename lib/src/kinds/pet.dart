@@ -226,14 +226,7 @@ class _PetViewState extends State<_PetView> with SimClock<_PetView> {
       p.sleep = numOf(r['sleep'], 0);
       caught = intOf(r['cg'], 0);
       seconds = intOf(r['sec'], 0);
-      final away = play.awaySeconds();
-      if (away >= 20) {
-        for (var i = 0; i < 4; i++) {
-          p.need[i] = math.max(math.min(15.0, p.need[i]), p.need[i] - z.decay[i] * away * 0.25);
-        }
-        note = st(lang, 'petMissed');
-        noteUntil = p.t + 8;
-      }
+      _away(play.awaySeconds(cap: 7200));
     }
     SimPrefs.init().then((_) {
       if (!mounted) return;
@@ -244,6 +237,25 @@ class _PetViewState extends State<_PetView> with SimClock<_PetView> {
     });
     startLoop(200, _tick);
   }
+
+  /// Çevrimdışı süre (soğuk açılışta kayıttan, sıcak dönüşte arka plandan
+  /// bu yana). Verilince hemen kaydedilir: uygulama hemen kapanırsa aynı süre
+  /// ikinci kez verilmez.
+  void _away(int away) {
+    if (away < 20) return;
+    for (var i = 0; i < 4; i++) {
+      p.need[i] = math.max(math.min(15.0, p.need[i]), p.need[i] - z.decay[i] * away * 0.25);
+    }
+    note = st(lang, 'petMissed');
+    noteUntil = p.t + 8;
+    _save();
+  }
+
+  @override
+  void onAway(int away) => _away(math.min(away, 7200));
+
+  @override
+  void onBackground() => _save();
 
   void _save() => play.save({
         'need': p.need,

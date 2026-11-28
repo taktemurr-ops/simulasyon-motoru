@@ -314,13 +314,7 @@ class _MergeViewState extends State<_MergeView> with SimClock<_MergeView> {
       m.prestiges = intOf(r['pr'], 0);
       delivered = intOf(r['lo'], 0);
       seconds = intOf(r['sec'], 0);
-      final away = play.awaySeconds();
-      if (away >= 20) {
-        final g = m.income * away * 0.5;
-        m.coins += g;
-        note = st(lang, 'offline').replaceAll('{0}', fmtNum(g));
-        noteUntil = m.t + 8;
-      }
+      _away(play.awaySeconds(cap: 7200));
     }
     SimPrefs.init().then((_) {
       if (!mounted) return;
@@ -332,6 +326,24 @@ class _MergeViewState extends State<_MergeView> with SimClock<_MergeView> {
     });
     startLoop(250, _tick);
   }
+
+  /// Çevrimdışı süre (soğuk açılışta kayıttan, sıcak dönüşte arka plandan
+  /// bu yana). Verilince hemen kaydedilir: uygulama hemen kapanırsa aynı süre
+  /// ikinci kez verilmez.
+  void _away(int away) {
+    if (away < 20) return;
+    final g = math.max(0.0, m.income) * away * 0.5;
+    m.coins += g;
+    note = st(lang, 'offline').replaceAll('{0}', fmtNum(g));
+    noteUntil = m.t + 8;
+    _save();
+  }
+
+  @override
+  void onAway(int away) => _away(math.min(away, 7200));
+
+  @override
+  void onBackground() => _save();
 
   void _save() => play.save({
         'g': m.grid,

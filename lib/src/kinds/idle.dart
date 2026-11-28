@@ -182,6 +182,9 @@ class _IdleViewState extends State<IdleView> with SimClock<IdleView> {
       note = st(lang, 'offline').replaceAll('{0}', fmtNum(gain));
       noteUntil = e.t + 8;
     }
+    // Hemen kaydet: uygulama birkaç saniye içinde kapanırsa aynı süre ikinci
+    // kez (soğuk açılışta eski kayıt zamanından) verilmesin.
+    _save();
   }
 
   @override

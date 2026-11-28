@@ -332,14 +332,7 @@ class _TulipViewState extends State<_TulipView> with SimClock<_TulipView> {
       }
       found = intOf(r['fo'], 0);
       seconds = intOf(r['sec'], 0);
-      final away = play.awaySeconds(cap: 3600);
-      if (away >= 20) {
-        final g = math.max(0.0, c.rate) * away * 0.5;
-        c.coins += g;
-        c.total += g;
-        note = st(lang, 'offline').replaceAll('{0}', '🌷 ${fmtNum(g)}');
-        noteUntil = c.t + 8;
-      }
+      _away(play.awaySeconds(cap: 3600));
     }
     SimPrefs.init().then((_) {
       if (!mounted) return;
@@ -350,6 +343,25 @@ class _TulipViewState extends State<_TulipView> with SimClock<_TulipView> {
     });
     startLoop(250, _tick);
   }
+
+  /// Çevrimdışı süre (soğuk açılışta kayıttan, sıcak dönüşte arka plandan
+  /// bu yana). Verilince hemen kaydedilir: uygulama hemen kapanırsa aynı süre
+  /// ikinci kez verilmez.
+  void _away(int away) {
+    if (away < 20) return;
+    final g = math.max(0.0, c.rate) * away * 0.5;
+    c.coins += g;
+    c.total += g;
+    note = st(lang, 'offline').replaceAll('{0}', '🌷 ${fmtNum(g)}');
+    noteUntil = c.t + 8;
+    _save();
+  }
+
+  @override
+  void onAway(int away) => _away(math.min(away, 3600));
+
+  @override
+  void onBackground() => _save();
 
   void _save() => play.save({
         'co': c.coins,

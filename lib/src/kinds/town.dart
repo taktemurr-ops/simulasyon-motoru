@@ -305,13 +305,7 @@ class _TownViewState extends State<_TownView> with SimClock<_TownView> {
       m.prestiges = intOf(r['pre'], 0);
       m.placed = intOf(r['pl'], 0);
       seconds = intOf(r['sec'], 0);
-      final away = play.awaySeconds();
-      if (away >= 20) {
-        final gain = m.income * away * 0.5;
-        m.coins += gain;
-        note = st(lang, 'offline').replaceAll('{0}', fmtNum(gain));
-        noteUntil = m.t + 8;
-      }
+      _away(play.awaySeconds(cap: 7200));
     }
     SimPrefs.init().then((_) {
       if (!mounted) return;
@@ -322,6 +316,24 @@ class _TownViewState extends State<_TownView> with SimClock<_TownView> {
     });
     startLoop(250, _tick);
   }
+
+  /// Çevrimdışı süre (soğuk açılışta kayıttan, sıcak dönüşte arka plandan
+  /// bu yana). Verilince hemen kaydedilir: uygulama hemen kapanırsa aynı süre
+  /// ikinci kez verilmez.
+  void _away(int away) {
+    if (away < 20) return;
+    final gain = math.max(0.0, m.income) * away * 0.5;
+    m.coins += gain;
+    note = st(lang, 'offline').replaceAll('{0}', fmtNum(gain));
+    noteUntil = m.t + 8;
+    _save();
+  }
+
+  @override
+  void onAway(int away) => _away(math.min(away, 7200));
+
+  @override
+  void onBackground() => _save();
 
   void _save() => play.save({
         'g': m.g,
