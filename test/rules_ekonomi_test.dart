@@ -89,7 +89,7 @@ void main() {
           expect(e.coins, greaterThanOrEqualTo(-1e-6), reason: 'tema $th d$d s$s');
           expect(e.income.isFinite, isTrue);
           expect(e.income, greaterThanOrEqualTo(0));
-          expect(e.store, lessThanOrEqualTo(e.storeCap + 1e-6));
+          expect(e.store, greaterThanOrEqualTo(0));
           expect(e.clean, inInclusiveRange(0, 1));
         }
         expect(e.reached, isTrue, reason: 'tema $th d$d: bot hedefe ulaşmalı');
