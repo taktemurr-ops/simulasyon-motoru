@@ -346,17 +346,23 @@ class _GrocerViewState extends State<_GrocerView> with SimClock<_GrocerView> {
 
   void _restock(int i) {
     if (ended || !started) return;
-    setState(() => play.sfx(s.restock(i) ? Sfx.place : Sfx.error));
+    setState(() {
+      play.sfx(s.restock(i) ? Sfx.place : Sfx.error);
+    });
   }
 
   void _checkout() {
     if (ended || !started) return;
-    setState(() => play.sfx(s.checkout() ? Sfx.coin : Sfx.error));
+    setState(() {
+      play.sfx(s.checkout() ? Sfx.coin : Sfx.error);
+    });
   }
 
   void _upgrade() {
     if (ended || !started) return;
-    setState(() => play.sfx(s.upgrade() ? Sfx.unlock : Sfx.error));
+    setState(() {
+      play.sfx(s.upgrade() ? Sfx.unlock : Sfx.error);
+    });
   }
 
   @override

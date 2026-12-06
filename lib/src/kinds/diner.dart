@@ -307,7 +307,9 @@ class _DinerViewState extends State<_DinerView> with SimClock<_DinerView> {
 
   void _cook(int dish) {
     if (ended || !started) return;
-    setState(() => play.sfx(s.cook(dish) ? Sfx.place : Sfx.error));
+    setState(() {
+      play.sfx(s.cook(dish) ? Sfx.place : Sfx.error);
+    });
   }
 
   void _serve(int seat) {
